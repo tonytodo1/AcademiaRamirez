@@ -1,11 +1,11 @@
 <?php
-    $host = "localhost";
-    $user="root";
-    $pass="";
-    $db="academia";
+$host = getenv('MYSQLHOST');
+$port = getenv('MYSQLPORT');
+$db   = getenv('MYSQLDATABASE');
+$user = getenv('MYSQLUSER');
+$pass = getenv('MYSQLPASSWORD');
 
-   $con = mysqli_connect($host,$user,$pass,$db)or die("Problemas al Conectar");
-   mysqli_select_db($con,$db);
+$conexion = mysqli_connect($host, $user, $pass, $db, $port);
 
    //Trabajando con las variable
     $nombre = $_POST['nombre'];
@@ -13,8 +13,8 @@
     $correo = $_POST['correo'];
     $comentario = $_POST['comentario'];
     $sql = "INSERT INTO datos VALUES ('$nombre','$direction','$correo','$comentario')";
-    mysqli_query($con,$sql);
-    $ejecutar = mysqli_query($con,$sql);
+    mysqli_query($conexion,$sql);
+    $ejecutar = mysqli_query($conexion,$sql);
     //Usamos las condiciones
    if(!$ejecutar){
        echo "<script>alert('Problemas al enviar');</script>";
