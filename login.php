@@ -1,22 +1,19 @@
 <?php
-$host = getenv('MYSQLHOST');
-$port = getenv('MYSQLPORT');
-$db   = getenv('MYSQLDATABASE');
-$user = getenv('MYSQLUSER');
-$pass = getenv('MYSQLPASSWORD');
+session_start();
+require __DIR__ . '/db.php';
 
-$conexion = mysqli_connect($host, $user, $pass, $db, $port);
+$usuario  = $_POST['usuario'] ?? '';
+$password = $_POST['password'] ?? '';
 
-   //Trabajando con las variable
-    $usuario = $_POST["usuario"];
-    $password = $_POST["password"];
-    $sql = mysqli_query($conexion,"SELECT * FROM academia WHERE usuario='".$usuario."' and password='".$password."'");
-    $nr = mysqli_num_rows($sql);
-    //Usamos las condiciones
-   if($nr==1){
-      header("location:pagina.html");
-    }
-    else{
-       echo "<script>alert('Usuario incorrecto');</script>";
-       echo "<script>window.location.href=('login.html');</script>";}
-?>
+$st = $con->prepare("SELECT password FROM usuarios WHERE usuario = ?");
+$st->bind_param("s", $usuario);
+$st->execute();
+$fila = $st->get_result()->fetch_assoc();
+
+if ($fila && password_verify($password, $fila['password'])) {
+    session_regenerate_id(true);
+    $_SESSION['usuario'] = $usuario;
+    header("Location: pagina.php");
+    exit;
+}
+echo "<script>alert('Usuario incorrecto');window.location.href='login.html';</script>";

@@ -1,25 +1,18 @@
 <?php
-$host = getenv('MYSQLHOST');
-$port = getenv('MYSQLPORT');
-$db   = getenv('MYSQLDATABASE');
-$user = getenv('MYSQLUSER');
-$pass = getenv('MYSQLPASSWORD');
+require __DIR__ . '/db.php';
 
-$conexion = mysqli_connect($host, $user, $pass, $db, $port);
+$nombre     = trim($_POST['nombre'] ?? '');
+$direccion  = trim($_POST['direction'] ?? '');
+$correo     = trim($_POST['correo'] ?? '');
+$comentario = trim($_POST['comentario'] ?? '');
 
-   //Trabajando con las variable
-    $nombre = $_POST['nombre'];
-    $direction = $_POST['direction'];
-    $correo = $_POST['correo'];
-    $comentario = $_POST['comentario'];
-    $sql = "INSERT INTO datos VALUES ('$nombre','$direction','$correo','$comentario')";
-    mysqli_query($conexion,$sql);
-    $ejecutar = mysqli_query($conexion,$sql);
-    //Usamos las condiciones
-   if(!$ejecutar){
-       echo "<script>alert('Problemas al enviar');</script>";
-       echo "<script>window.location.href='index.html';</script>";}
-    else{
-       echo "<script>alert('Datos enviados correctamente');</script>";
-       echo "<script>window.location.href='index.html';</script>";}
-?>
+try {
+    $st = $con->prepare("INSERT INTO datos (nombre, direccion, correo, comentario) VALUES (?, ?, ?, ?)");
+    $st->bind_param("ssss", $nombre, $direccion, $correo, $comentario);
+    $st->execute();
+    $msg = 'Datos enviados correctamente';
+} catch (mysqli_sql_exception $e) {
+    error_log($e->getMessage());
+    $msg = 'Problemas al enviar';
+}
+echo "<script>alert(" . json_encode($msg) . ");window.location.href='index.html';</script>";
